@@ -1,0 +1,43 @@
+- name: Give the Argo CD UI a fixed port
+  hosts: server
+  become: true
+  tasks:
+    - name: Set NodePort 30443
+      ansible.builtin.command: >
+        k3s kubectl -n argocd patch svc argocd-server -p
+        '{"spec":{"type":"NodePort","ports":[{"port":443,"nodePort":30443}]}}'
+      register: patch
+      changed_when: "'no change' not in patch.stdout"
+
+- name: Forward from the laptop
+  hosts: localhost
+  connection: local
+  become: true
+  tasks:
+    - name: Install socat
+      ansible.builtin.apt:
+        name: socat
+    - name: Create the service file
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/argocd-ui.service
+        content: |
+          [Unit]
+          Description=Forward to the Argo CD UI
+          After=network-online.target
+          Wants=network-online.target
+
+          [Service]
+          ExecStart=/usr/bin/socat TCP-LISTEN:8080,bind=192.168.0.30,fork,reuseaddr TCP:{{ hostvars['k3s-server'].ansible_host }}:30443
+          Restart=always
+          RestartSec=5
+          DynamicUser=yes
+
+          [Install]
+          WantedBy=multi-user.target
+      register: unit
+    - name: Enable and start
+      ansible.builtin.systemd_service:
+        name: argocd-ui
+        enabled: true
+        state: "{{ 'restarted' if unit.changed else 'started' }}"
+        daemon_reload: true

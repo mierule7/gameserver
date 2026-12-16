@@ -1,0 +1,57 @@
+- name: Install k3s server
+  hosts: server
+  become: true
+  tasks:
+    - name: Download installer
+      ansible.builtin.get_url:
+        url: https://get.k3s.io
+        dest: /usr/local/src/k3s-install.sh
+        mode: "0755"
+    - name: Install server
+      ansible.builtin.command: /usr/local/src/k3s-install.sh server --disable traefik
+      args:
+        creates: /etc/systemd/system/k3s.service
+      environment:
+        INSTALL_K3S_CHANNEL: v1.35
+      async: 600
+      poll: 10
+    - name: Read join token
+      ansible.builtin.slurp:
+        src: /var/lib/rancher/k3s/server/node-token
+      register: node_token
+      no_log: true
+
+- name: Install k3s worker
+  hosts: worker
+  become: true
+  tasks:
+    - name: Download installer
+      ansible.builtin.get_url:
+        url: https://get.k3s.io
+        dest: /usr/local/src/k3s-install.sh
+        mode: "0755"
+    - name: Install agent without starting it
+      ansible.builtin.command: /usr/local/src/k3s-install.sh
+      args:
+        creates: /etc/systemd/system/k3s-agent.service
+      environment:
+        INSTALL_K3S_CHANNEL: v1.35
+        INSTALL_K3S_SKIP_START: "true"
+        K3S_URL: "https://{{ hostvars['k3s-server'].ansible_host }}:6443"
+        K3S_TOKEN: "{{ hostvars['k3s-server'].node_token.content | b64decode | trim }}"
+      async: 600
+      poll: 10
+      no_log: true
+    - name: Start agent
+      ansible.builtin.systemd_service:
+        name: k3s-agent
+        state: started
+        no_block: true
+    - name: Wait for the node to be Ready
+      ansible.builtin.command: k3s kubectl wait --for=condition=Ready node/k3s-worker --timeout=10s
+      delegate_to: k3s-server
+      register: ready
+      until: ready.rc == 0
+      retries: 18
+      delay: 5
+      changed_when: false

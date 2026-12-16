@@ -1,0 +1,27 @@
+- name: Install Argo CD
+  hosts: server
+  become: true
+  vars:
+    argocd_version: v3.6.6
+  tasks:
+    - name: Check the installed version
+      ansible.builtin.command: >
+        k3s kubectl -n argocd get deploy argocd-server
+        -o jsonpath={.spec.template.spec.containers[0].image}
+      register: current
+      failed_when: false
+      changed_when: false
+
+    - name: Create namespace and apply manifests
+      ansible.builtin.shell: |
+        set -e
+        k3s kubectl create namespace argocd --dry-run=client -o yaml | k3s kubectl apply -f -
+        k3s kubectl apply -n argocd --server-side --force-conflicts \
+          -f https://raw.githubusercontent.com/argoproj/argo-cd/{{ argocd_version }}/manifests/install.yaml
+      when: argocd_version not in current.stdout
+
+    - name: Wait for Argo CD to be available
+      ansible.builtin.command: >
+        k3s kubectl -n argocd wait --for=condition=Available
+        deploy --all --timeout=600s
+      changed_when: false
