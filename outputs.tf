@@ -1,10 +1,3 @@
-locals {
-  vm_ips = merge(
-    { for k, m in module.web : k => m.ip },
-    { (module.db.name) = module.db.ip }
-  )
-}
-
 output "vm_ips" {
   description = "DHCP address of each VM"
   value       = local.vm_ips

@@ -1,12 +1,12 @@
-# Web tier: the same module called once per name (for_each on a module)
-module "web" {
+# k3s nodes: the same module called once per entry in var.k3s_nodes
+module "k3s" {
   source   = "./modules/vm"
-  for_each = var.web_names
+  for_each = var.k3s_nodes
 
   name          = each.key
-  memory_mib    = 1024
-  vcpu          = 1
-  disk_size_gib = 10
+  memory_mib    = each.value.memory_mib
+  vcpu          = each.value.vcpu
+  disk_size_gib = each.value.disk_size_gib
 
   pool            = var.pool
   network         = var.network
@@ -16,19 +16,6 @@ module "web" {
   wait_for_ip     = var.wait_for_ip
 }
 
-# Database: the same module again, with a bigger size
-module "db" {
-  source = "./modules/vm"
-
-  name          = "db-0"
-  memory_mib    = 2048
-  vcpu          = 2
-  disk_size_gib = 20
-
-  pool            = var.pool
-  network         = var.network
-  base_image_path = var.base_image_path
-  admin_user      = var.admin_user
-  ssh_public_key  = var.ssh_public_key
-  wait_for_ip     = var.wait_for_ip
+locals {
+  vm_ips = { for k, m in module.k3s : k => m.ip }
 }

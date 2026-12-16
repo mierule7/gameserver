@@ -1,10 +1,23 @@
-# This file is maintained automatically by "terraform init".
+# This file is maintained automatically by "tofu init".
 # Manual edits may be lost in future updates.
 
-provider "registry.terraform.io/dmacvicar/libvirt" {
-  version = "0.9.9"
+provider "registry.opentofu.org/dmacvicar/libvirt" {
+  version     = "0.9.9"
+  constraints = ">= 0.9.0"
   hashes = [
+    "h1:+CKEhCYhb15CtGeCxEsVHIl6HCgKDcmXOb5onqNkMWU=",
+    "h1:/IKNCER/c6eunyd76PDjYjw8HpIPULJGpbi1xvmoGO0=",
+    "h1:6COnOONZHsdH1Xv0JX2g4dsnw/tcdODmyP2XijUzTNc=",
+    "h1:7OnusfYRvY44/PJoAiCuu4t3KzFRESaetRvUGYBlT30=",
     "h1:9QkY4DhXXkNhihXThtEznoBC4iPHc4mqtKE1JbbLtM8=",
+    "h1:Kw/tvubPs7TA6n9CEhQFT59T/8f1xxooGHQCDTrRv/k=",
+    "h1:T5InIkI0uUf05NT+flDzTDu+kxZYNNtTxX+jEQsF+2c=",
+    "h1:XKQJ6ZG0KdKUcIxV5ve89290Y17Uwt1E88CE62W/uzQ=",
+    "h1:dQ1ZXWnfNvFp25XuT+hpSror8RpRC20EaZe5f1ijT+8=",
+    "h1:eF1gj0C5TGQQxUx/1HlBKC8zOGm6pOpb9YNHj1MBvLU=",
+    "h1:khw8vsf7A3dDyxDEsMdPW6YNvZ09jkT6Is8Rw0fSb58=",
+    "h1:ljmMoTuHWXJGf28PY5E0fX9BDQWNZfs8zX+xY80YBok=",
+    "h1:sMoCjJFchTsTbQQkPXhVpsjW7ZrxKUYgAbQ+PmCd4rE=",
     "zh:130c9df49bf2f69deb2af1ebbd25deb09b4ebda1022fcda980c197ffda800c1d",
     "zh:38216229290a3450d53a8a2799175fd8de5c26581913e20c8848b75890343ea3",
     "zh:45ad900f9c1866e24643b03ec4b0b716e012bd25d0c92bb4d0d47ca7531abec8",

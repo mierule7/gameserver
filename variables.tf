@@ -50,8 +50,15 @@ variable "wait_for_ip" {
   default     = false
 }
 
-variable "web_names" {
-  description = "Names of the web VMs. Add or remove names to scale the web tier."
-  type        = set(string)
-  default     = ["web-0", "web-1"]
+variable "k3s_nodes" {
+  description = "k3s VMs and their sizes"
+  type = map(object({
+    memory_mib    = number
+    vcpu          = number
+    disk_size_gib = number
+  }))
+  default = {
+    "k3s-server" = { memory_mib = 2560, vcpu = 2, disk_size_gib = 30 }
+    "k3s-worker" = { memory_mib = 3584, vcpu = 2, disk_size_gib = 40 }
+  }
 }
