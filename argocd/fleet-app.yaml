@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: fleet
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:mierule7/gameserver.git
+    targetRevision: main
+    path: apps/fleet
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true]
