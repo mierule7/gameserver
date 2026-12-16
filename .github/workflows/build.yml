@@ -1,0 +1,27 @@
+name: build-and-deploy
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/build.yml']
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/mierule7/gameserver-web:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - run: docker build -t "$IMAGE" app
+      - run: docker push "$IMAGE"
+      - name: Point the manifest at the new image
+        run: |
+          sed -i "s|image: .*|image: $IMAGE|" apps/demo/deployment.yaml
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git commit -am "Deploy ${GITHUB_SHA::7}"
+          git push
