@@ -12,4 +12,4 @@ spec:
     spec:
       containers:
         - name: web
-          image: nginx:1.28-alpine
+          image: ghcr.io/mierule7/gameserver-web:94806f051cc10f2c5e7578b0d716a855b3a4243b
