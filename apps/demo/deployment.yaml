@@ -12,4 +12,4 @@ spec:
     spec:
       containers:
         - name: web
-          image: ghcr.io/mierule7/gameserver-web:94806f051cc10f2c5e7578b0d716a855b3a4243b
+          image: ghcr.io/mierule7/gameserver-web:e5093fcbe8b7a5030eaacf2c7a73b62bdd60ff0a
