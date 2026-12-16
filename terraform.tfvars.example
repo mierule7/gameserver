@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars and fill in. terraform.tfvars is git-ignored.
+ssh_public_key = "ssh-ed25519 AAAA... you@pc"
+
+# Optional overrides
+# wait_for_ip = true
+# web_names   = ["web-0", "web-1", "web-2"]
