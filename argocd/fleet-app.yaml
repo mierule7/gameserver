@@ -14,4 +14,8 @@ spec:
     namespace: default
   syncPolicy:
     automated: {prune: true, selfHeal: true}
-    syncOptions: [CreateNamespace=true]
+    syncOptions: [CreateNamespace=true, RespectIgnoreDifferences=true]
+  ignoreDifferences:
+    - group: agones.dev
+      kind: Fleet
+      jsonPointers: [/spec/replicas]
